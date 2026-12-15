@@ -1,0 +1,16 @@
+# VM files, logs and media never go to git
+VMs/
+Logs/
+Cache/
+*.vhdx
+*.avhdx
+*.vhd
+*.iso
+*.vmcx
+*.vmrs
+*.vmgs
+
+# editor / OS noise
+.vscode/
+Thumbs.db
+desktop.ini
