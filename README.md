@@ -1,4 +1,4 @@
-# AZ-802 Hyper-V labs
+# AZ-802 Active Directory Lab: Two Forests in 23 Minutes
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-2b5797)
@@ -17,9 +17,11 @@ Hands-on labs for **AZ-802: Administering Windows Server**. Each lab is a small 
 ## The AD lab at a glance
 
 ```mermaid
-flowchart LR
-    subgraph F1["Forest adlab.local"]
-        direction TB
+flowchart TB
+    subgraph F2["Forest: adpartner.local"]
+        PDC["PARTNER-DC01<br/>root DC of a second forest<br/>.115 · wave 1"]
+    end
+    subgraph F1["Forest: adlab.local"]
         subgraph HQ["Site HQ"]
             DC01["ADLAB-DC01<br/>forest root, all FSMO roles, GC<br/>.110 · wave 1"]
             DC02["ADLAB-DC02<br/>second writable DC, GC<br/>.111 · wave 2"]
@@ -30,14 +32,11 @@ flowchart LR
             RODC["ADLAB-RODC01<br/>read-only DC, delegated admin<br/>.130 · wave 3"]
         end
     end
-    subgraph F2["Forest adpartner.local"]
-        PDC["PARTNER-DC01<br/>forest root of a second forest<br/>.115 · wave 1"]
-    end
+    PDC <-.->|DNS conditional forwarders, no trust yet| DC01
     DC01 <-->|replication| DC02
     DC01 <-->|parent-child trust| EMEA
+    DC01 -.-|domain member| SRV
     DC01 -->|site link, every 15 min| RODC
-    SRV -.->|domain member| DC01
-    DC01 <-.->|conditional forwarders, no trust yet| PDC
 ```
 
 All VMs sit on one internal Hyper-V switch with NAT (`192.168.100.0/24`). Waves build in parallel: forest roots first, then everything that depends on them. Building the trust between the two forests is one of the exercises.
