@@ -1,5 +1,7 @@
 # AZ-802 Active Directory: step-by-step lab guide
 
+> **Prefer to read or print it?** The whole guide is also one PDF with a table of contents and bookmarks: [AD-Lab-Guide.pdf](../AD-Lab-Guide.pdf).
+
 This guide follows the AD DS parts of the AZ-802 skills outline, one chapter per objective. Every chapter has the same structure:
 
 1. **Objective:** the exact skill from the exam outline.
