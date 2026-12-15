@@ -1,10 +1,46 @@
 # AZ-802 Hyper-V labs
 
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-2b5797)
+![Windows Server 2022](https://img.shields.io/badge/Windows%20Server-2022-0a6ebd)
+![Hyper-V](https://img.shields.io/badge/platform-Hyper--V-555)
+![Pester: 32 tests](https://img.shields.io/badge/Pester-32%20tests%20passing-2ea44f)
+![Deploy: 23 min](https://img.shields.io/badge/full%20deploy-23%20min-orange)
+![Reset: 3 min](https://img.shields.io/badge/reset-3%20min-orange)
+
 Hands-on labs for **AZ-802: Administering Windows Server**. Each lab is a small data file (`Labs\<Name>\Lab.psd1`), and one PowerShell module builds it fully unattended on a single Hyper-V host. There are no manual OS installs, no clicking through wizards and no WinRM setup.
 
 | Lab | What it covers | VMs |
 | --- | --- | --- |
 | [AD](Labs/AD/README.md) | AD DS: DCs, RODC, FSMO, child domain, second forest, sites and replication, GPO, LAPS, Credential Guard, recovery | 6 (+1 optional) |
+
+## The AD lab at a glance
+
+```mermaid
+flowchart LR
+    subgraph F1["Forest adlab.local"]
+        direction TB
+        subgraph HQ["Site HQ"]
+            DC01["ADLAB-DC01<br/>forest root, all FSMO roles, GC<br/>.110 · wave 1"]
+            DC02["ADLAB-DC02<br/>second writable DC, GC<br/>.111 · wave 2"]
+            EMEA["EMEA-DC01<br/>child domain emea.adlab.local<br/>.112 · wave 2"]
+            SRV["ADLAB-SRV01<br/>member server, RSAT, vTPM<br/>.120 · wave 2"]
+        end
+        subgraph BR["Site Branch"]
+            RODC["ADLAB-RODC01<br/>read-only DC, delegated admin<br/>.130 · wave 3"]
+        end
+    end
+    subgraph F2["Forest adpartner.local"]
+        PDC["PARTNER-DC01<br/>forest root of a second forest<br/>.115 · wave 1"]
+    end
+    DC01 <-->|replication| DC02
+    DC01 <-->|parent-child trust| EMEA
+    DC01 -->|site link, every 15 min| RODC
+    SRV -.->|domain member| DC01
+    DC01 <-.->|conditional forwarders, no trust yet| PDC
+```
+
+All VMs sit on one internal Hyper-V switch with NAT (`192.168.100.0/24`). Waves build in parallel: forest roots first, then everything that depends on them. Building the trust between the two forests is one of the exercises.
 
 ## Results
 
